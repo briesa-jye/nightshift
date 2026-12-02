@@ -46,9 +46,9 @@ export const Chev = ({ down }: { down?: boolean }) => (
   </svg>
 );
 
-export function Pilot({ size = "md", variant = "lime", children = "Join the pilot" }: { size?: "sm" | "md" | "lg"; variant?: "lime" | "dark"; children?: ReactNode }) {
+export function Pilot({ size = "md", variant = "lime", children = "Try the platform" }: { size?: "sm" | "md" | "lg"; variant?: "lime" | "dark"; children?: ReactNode }) {
   return (
-    <Link href="/#pilot" className={`btn btn-${variant} ${size === "lg" ? "btn-lg" : size === "sm" ? "btn-sm" : ""}`}>
+    <Link href="/signup" className={`btn btn-${variant} ${size === "lg" ? "btn-lg" : size === "sm" ? "btn-sm" : ""}`}>
       {children}
     </Link>
   );

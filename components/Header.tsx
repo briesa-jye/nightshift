@@ -24,7 +24,7 @@ export default function Header() {
               {links.map(([t, h]) => <div key={t}><Link href={h}>{t}</Link></div>)}
             </nav>
           </div>
-          <div className="hdr-cta"><Pilot /></div>
+          <div className="hdr-cta"><Link href="/signin" className="btn btn-sm hdr-signin">Sign in</Link><Pilot /></div>
           <button className="hdr-burger" aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>
             <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               {menu ? <path d="M6 6l14 14M20 6L6 20" /> : <path d="M4 9h18M4 17h18" />}
@@ -34,7 +34,7 @@ export default function Header() {
       </header>
       <div className={`mobile-menu ${menu ? "open" : ""}`} inert={!menu}>
         {links.map(([t, h]) => <Link key={t} href={h} onClick={() => setMenu(false)}>{t}</Link>)}
-        <div style={{ marginTop: 20 }}><Link href="/#pilot" className="btn btn-lg btn-lime" onClick={() => setMenu(false)}>Join the pilot</Link></div>
+        <div style={{ marginTop: 20, display: "flex", flexWrap: "wrap", gap: 10 }}><Link href="/signin" className="btn btn-lg btn-ghost-light">Sign in</Link><Link href="/signup" className="btn btn-lg btn-lime">Try the platform</Link></div>
       </div>
     </>
   );

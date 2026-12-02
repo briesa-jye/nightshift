@@ -11,4 +11,22 @@ Property management back office sold as finished work. Working name.
 npm run dev
 ```
 
-The pilot form has no backend yet: it saves to the browser only.
+```bash
+npm test
+```
+
+## The platform
+
+Open `/signup`, keep the sample rent roll, then press **Run the shift now**.
+
+- `lib/engine.ts` — the overnight run, approvals and month end as pure functions
+- `lib/importers.ts`, `lib/csv.ts` — CSV in and out
+- `app/dashboard/*`, `components/views/*` — the screens
+
+## What this preview is not
+
+- No server, database or real authentication. Sign-in only remembers who is using this browser.
+- No bank feeds, trust accounting integration, email or SMS sending.
+- No AI model: matching, coding and drafting are fixed rules.
+- No Nightshift reviewer console or billing.
+- Not trust accounting software. Do not rely on it for a real ledger, and do not enter real tenant, owner or client data.

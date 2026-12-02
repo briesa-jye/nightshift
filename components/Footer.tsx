@@ -1,40 +1,23 @@
-"use client";
-import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Logo } from "./ui";
 
-const sizes = ["Under 150", "150–300", "300–600", "600+"];
-
 export function Cta() {
-  const [size, setSize] = useState(sizes[1]);
-  const [email, setEmail] = useState("");
-  const [done, setDone] = useState(false);
-  // Preview only: there is no backend yet, so the request stays in this browser.
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    try { localStorage.setItem("nightshift:pilot", JSON.stringify({ email, size })); } catch {}
-    setDone(true);
-  };
   return (
     <section className="cta on-dark bg-primary section-lg" id="pilot">
       <div className="wrap">
         <div>
           <h2>Give us one month end.</h2>
-          <p className="sub">We are looking for a small group of agencies to run Nightshift beside their current process.</p>
+          <p className="sub">Walk through a full shift on a made-up rent roll: run it, approve the queue and close the month.</p>
         </div>
-        <form className="cta-form" onSubmit={submit}>
-          <h4>Join the pilot</h4>
-          <p className="hint">How many properties do you manage?</p>
-          <div className="chips">
-            {sizes.map((s) => <button type="button" key={s} className={`chip-btn ${size === s ? "on" : ""}`} aria-pressed={size === s} onClick={() => setSize(s)}>{s}</button>)}
+        <div className="cta-form">
+          <h4>Try the platform</h4>
+          <p className="hint">A preview that runs in your browser. No password, no card, nothing uploaded.</p>
+          <div className="hero-ctas">
+            <Link href="/signup" className="btn btn-lg btn-lime">Create a workspace</Link>
+            <Link href="/signin" className="btn btn-lg btn-ghost-light">Sign in</Link>
           </div>
-          <div className="email-row">
-            <input type="email" required placeholder="Work email" aria-label="Work email" value={email} onChange={(e) => { setEmail(e.target.value); setDone(false); }} />
-            <button className="btn btn-lime" type="submit">Register</button>
-          </div>
-          {done && <p className="cta-ok" role="status">Saved in this browser. Nothing has been sent yet.</p>}
-          <p className="fine">Preview site: the form is not connected, so nothing leaves your device.</p>
-        </form>
+          <p className="fine">Use made-up data only. Pilot places are not open yet.</p>
+        </div>
       </div>
     </section>
   );
@@ -42,14 +25,14 @@ export function Cta() {
 
 export function Footer() {
   const cols: [string, [string, string][]][] = [
-    ["Service", [["How it works", "/#how"], ["The work", "/#work"], ["Pricing", "/#pricing"]]],
+    ["Service", [["How it works", "/#how"], ["The work", "/#work"], ["Pricing", "/#pricing"], ["Try the platform", "/signup"]]],
     ["Jobs", [["Arrears", "/#jobs"], ["Reconciliation", "/#jobs"], ["Month end", "/#jobs"]]],
-    ["Trust", [["Controls", "/#controls"], ["FAQ", "/#faq"], ["Join the pilot", "/#pilot"]]],
+    ["Trust", [["Controls", "/#controls"], ["FAQ", "/#faq"], ["Sign in", "/signin"]]],
   ];
   return (
     <>
       <section className="trust on-dark">
-        <div className="wrap"><span>You stay in control of trust money, notices and decisions.</span><span>Preview release · pilot not yet open to the public</span></div>
+        <div className="wrap"><span>You stay in control of trust money, notices and decisions.</span><span>Preview platform · data stays in your browser</span></div>
       </section>
       <footer className="footer">
         <div className="wrap">
