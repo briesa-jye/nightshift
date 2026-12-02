@@ -1,0 +1,32 @@
+﻿Month-end timing sheet. No tenant or owner names.
+Agency code,
+Month,
+Properties managed,
+Loaded hourly cost of the staff doing this (A$),
+
+Task,How often,Times this month,Minutes each now,Hours this month now,Errors or rework found,Nightshift reviewer minutes (total),Agency approval minutes (total),Notes
+Receipting,Daily,,,"=IF(COUNT(C8:D8)=2,C8*D8/60,"""")",,,,
+Bank reconciliation,Daily,,,"=IF(COUNT(C9:D9)=2,C9*D9/60,"""")",,,,
+Unidentified receipts,Daily,,,"=IF(COUNT(C10:D10)=2,C10*D10/60,"""")",,,,
+Arrears check and reminders,Daily,,,"=IF(COUNT(C11:D11)=2,C11*D11/60,"""")",,,,
+Arrears notices,As needed,,,"=IF(COUNT(C12:D12)=2,C12*D12/60,"""")",,,,
+Supplier invoice entry and coding,Daily,,,"=IF(COUNT(C13:D13)=2,C13*D13/60,"""")",,,,
+Supplier payments,Weekly,,,"=IF(COUNT(C14:D14)=2,C14*D14/60,"""")",,,,
+Maintenance triage and work orders,Daily,,,"=IF(COUNT(C15:D15)=2,C15*D15/60,"""")",,,,
+Lease renewal packs,Monthly,,,"=IF(COUNT(C16:D16)=2,C16*D16/60,"""")",,,,
+Routine inspection reports,Weekly,,,"=IF(COUNT(C17:D17)=2,C17*D17/60,"""")",,,,
+Owner and tenant account queries,Daily,,,"=IF(COUNT(C18:D18)=2,C18*D18/60,"""")",,,,
+Management fees and charges,Month end,,,"=IF(COUNT(C19:D19)=2,C19*D19/60,"""")",,,,
+Bill allocation check,Month end,,,"=IF(COUNT(C20:D20)=2,C20*D20/60,"""")",,,,
+Owner disbursements,Month end,,,"=IF(COUNT(C21:D21)=2,C21*D21/60,"""")",,,,
+Owner statements,Month end,,,"=IF(COUNT(C22:D22)=2,C22*D22/60,"""")",,,,
+Month-end reconciliation and reports,Month end,,,"=IF(COUNT(C23:D23)=2,C23*D23/60,"""")",,,,
+AML/CTF due diligence files,As needed,,,"=IF(COUNT(C24:D24)=2,C24*D24/60,"""")",,,,
+Other (describe in notes),,,,"=IF(COUNT(C25:D25)=2,C25*D25/60,"""")",,,,
+Total,,,,=SUM(E8:E25),=SUM(F8:F25),=SUM(G8:G25),=SUM(H8:H25),
+
+Results
+"Cost of this work now, per month (A$)","=IF(COUNT(B5,E26)=2,B5*E26,"""")"
+"Cost now, per property per month (A$)","=IF(AND(N(B4)>0,N(B5)>0),B5*E26/B4,"""")"
+Reviewer minutes per property (parallel run only),"=IF(AND(N(B4)>0,COUNT(G8:G25)>0),G26/B4,"""")"
+Approval minutes per property (parallel run only),"=IF(AND(N(B4)>0,COUNT(H8:H25)>0),H26/B4,"""")"
