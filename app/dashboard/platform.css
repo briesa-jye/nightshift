@@ -1,5 +1,9 @@
-.p-loading { min-height: 100svh; display: grid; place-items: center; background: var(--primary); }
-.p-loading .logo { color: #fff; animation: blink 1.2s infinite; }
+.p-loading { min-height: 100svh; display: grid; place-items: center; background: #fff; }
+.boot-switch { display: block; position: relative; width: 120px; height: 68px; border-radius: 99px; background: #d9d6ce; animation: boot-track .45s .4s cubic-bezier(.4,0,.2,1) forwards; }
+.boot-switch i { position: absolute; top: 12px; left: 12px; width: 44px; height: 44px; border-radius: 50%; background: #fff; animation: boot-knob .45s .4s cubic-bezier(.5,0,.2,1.35) forwards; }
+.p-loading.still .boot-switch, .p-loading.still .boot-switch i { animation: none; }
+@keyframes boot-track { to { background: var(--primary); } }
+@keyframes boot-knob { to { transform: translateX(52px); background: var(--secondary); } }
 .p-shell { display: grid; grid-template-columns: 248px 1fr; min-height: 100svh; background: #f7f6f3; }
 .p-side { background: #fff; border-right: 1px solid #ecebe6; padding: 22px 14px; display: flex; flex-direction: column; gap: 22px; position: sticky; top: 0; height: 100svh; z-index: 40; }
 .p-brand { padding: 0 10px; }

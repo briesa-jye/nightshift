@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Logo } from "./ui";
+import Boot from "./Boot";
 import { ToastProvider } from "./toast";
 import { OPEN_PREVIEW, signOut, useUser } from "@/lib/auth";
 import { enterPreview } from "@/lib/preview";
@@ -27,6 +28,12 @@ export default function DashboardShell({ children }: { children: React.ReactNode
   const router = useRouter();
   const path = usePathname();
   const [open, setOpen] = useState(false);
+  // Let the switch finish flipping before the platform appears. This layout stays mounted between screens, so it plays once.
+  const [flipped, setFlipped] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setFlipped(true), window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1300);
+    return () => clearTimeout(t);
+  }, []);
 
   const loaded = ready && wsReady;
   useEffect(() => {
@@ -42,7 +49,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
     if (autoRun(ws, s.today, s.now) !== ws) update((c) => autoRun(c, s.today, s.now));
   }, [ws, update]);
 
-  if (!loaded || !user || !ws) return <div className="p-loading"><Logo /></div>;
+  if (!flipped || !loaded || !user || !ws) return <Boot />;
 
   const isOn = (href: string) => (href === "/dashboard" ? path === href : path.startsWith(href));
   const waiting = forAgency(ws.tasks).length;

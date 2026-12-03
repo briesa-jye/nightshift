@@ -2,6 +2,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import "@/app/dashboard/platform.css";
+import Boot from "@/components/Boot";
 import AuthShell from "@/components/AuthShell";
 import { OPEN_PREVIEW, signIn } from "@/lib/auth";
 import { hasWorkspace, stamp, writeWorkspace, addApprover } from "@/lib/store";
@@ -21,6 +23,8 @@ export default function View() {
     else addApprover(user.name);
     router.push("/dashboard");
   };
+  // Open preview: hold the switch off here, so it flips as the platform loads.
+  if (OPEN_PREVIEW) return <Boot still />;
   return (
     <AuthShell title="Sign in" sub="Preview workspaces live in the browser they were created in." alt={<>New here? <Link href="/signup">Create a workspace</Link></>}>
       <form className="auth-form" onSubmit={submit}>
