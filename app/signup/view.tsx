@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AuthShell from "@/components/AuthShell";
-import { signIn } from "@/lib/auth";
+import { register } from "@/lib/auth";
 import { hasWorkspace, stamp, writeWorkspace } from "@/lib/store";
 import { emptyWorkspace, sampleWorkspace } from "@/lib/seed";
 import type { Plan } from "@/lib/types";
@@ -12,7 +12,7 @@ export default function View() {
   const router = useRouter();
   const [existing, setExisting] = useState(false);
   useEffect(() => setExisting(hasWorkspace()), []);
-  const submit = (e: FormEvent<HTMLFormElement>) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const get = (k: string) => String(f.get(k) ?? "").trim();
@@ -21,14 +21,15 @@ export default function View() {
     if (existing && !window.confirm("This replaces the workspace already saved in this browser. Continue?")) return;
     const plan = get("plan") as Plan;
     writeWorkspace(get("data") === "sample" ? sampleWorkspace(agency, get("state"), name, plan, stamp().today) : emptyWorkspace(agency, get("state"), name, plan));
-    signIn({ name, email: get("email") });
+    await register({ name, email: get("email") }, String(f.get("password")));
     router.push("/dashboard");
   };
   return (
-    <AuthShell title="Create your workspace" sub="Takes under a minute. No password in this preview." alt={<>Already set up here? <Link href="/signin">Sign in</Link></>}>
+    <AuthShell title="Create your workspace" sub="Takes under a minute. Your account stays in this browser." alt={<>Already set up here? <Link href="/signin">Sign in</Link></>}>
       <form className="auth-form" onSubmit={submit}>
         <label htmlFor="name">Your name</label><input id="name" name="name" required autoComplete="name" />
         <label htmlFor="email">Work email</label><input id="email" name="email" type="email" required autoComplete="email" />
+        <label htmlFor="password">Password, 8 characters or more</label><input id="password" name="password" type="password" required minLength={8} autoComplete="new-password" />
         <label htmlFor="agency">Agency name</label><input id="agency" name="agency" required autoComplete="organization" />
         <label htmlFor="state">State or territory</label>
         <select id="state" name="state" defaultValue="WA">{["ACT", "NSW", "NT", "QLD", "SA", "TAS", "VIC", "WA"].map((s) => <option key={s}>{s}</option>)}</select>

@@ -30,3 +30,7 @@ Open `/signup`, keep the sample rent roll, then press **Run the shift now**.
 - No AI model: matching, coding and drafting are fixed rules.
 - No Nightshift reviewer console or billing.
 - Not trust accounting software. Do not rely on it for a real ledger, and do not enter real tenant, owner or client data.
+
+## Signing in
+
+Create an account at `/signup`; it is kept in that browser only. For a ready-made login on your own machine, copy `.env.example` to `.env.local`, fill it in and restart the dev server.

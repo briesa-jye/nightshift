@@ -11,7 +11,7 @@ export function Cta() {
         </div>
         <div className="cta-form">
           <h4>Try the platform</h4>
-          <p className="hint">A preview that runs in your browser. No password, no card, nothing uploaded.</p>
+          <p className="hint">A preview that runs in your browser. No card, nothing uploaded.</p>
           <div className="hero-ctas">
             <Link href="/signup" className="btn btn-lg btn-lime">Create a workspace</Link>
             <Link href="/signin" className="btn btn-lg btn-ghost-light">Sign in</Link>

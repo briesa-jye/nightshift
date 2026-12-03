@@ -20,6 +20,10 @@ export function writeWorkspace(w: Workspace | null) {
   window.dispatchEvent(new Event(EVT));
 }
 export const hasWorkspace = () => read() !== null;
+export function addApprover(name: string) {
+  const w = read();
+  if (w && !w.agency.approvers.includes(name)) writeWorkspace({ ...w, agency: { ...w.agency, approvers: [...w.agency.approvers, name] } });
+}
 
 /** The whole workspace, kept in this browser. `update` always starts from what is saved, so two tabs cannot undo each other. */
 export function useWorkspace() {
