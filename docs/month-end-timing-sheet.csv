@@ -21,12 +21,11 @@ Bill allocation check,Month end,,,"=IF(COUNT(C20:D20)=2,C20*D20/60,"""")",,,,
 Owner disbursements,Month end,,,"=IF(COUNT(C21:D21)=2,C21*D21/60,"""")",,,,
 Owner statements,Month end,,,"=IF(COUNT(C22:D22)=2,C22*D22/60,"""")",,,,
 Month-end reconciliation and reports,Month end,,,"=IF(COUNT(C23:D23)=2,C23*D23/60,"""")",,,,
-AML/CTF due diligence files,As needed,,,"=IF(COUNT(C24:D24)=2,C24*D24/60,"""")",,,,
-Other (describe in notes),,,,"=IF(COUNT(C25:D25)=2,C25*D25/60,"""")",,,,
-Total,,,,=SUM(E8:E25),=SUM(F8:F25),=SUM(G8:G25),=SUM(H8:H25),
+Other (describe in notes),,,,"=IF(COUNT(C24:D24)=2,C24*D24/60,"""")",,,,
+Total,,,,=SUM(E8:E24),=SUM(F8:F24),=SUM(G8:G24),=SUM(H8:H24),
 
 Results
-"Cost of this work now, per month (A$)","=IF(COUNT(B5,E26)=2,B5*E26,"""")"
-"Cost now, per property per month (A$)","=IF(AND(N(B4)>0,N(B5)>0),B5*E26/B4,"""")"
-Reviewer minutes per property (parallel run only),"=IF(AND(N(B4)>0,COUNT(G8:G25)>0),G26/B4,"""")"
-Approval minutes per property (parallel run only),"=IF(AND(N(B4)>0,COUNT(H8:H25)>0),H26/B4,"""")"
+"Cost of this work now, per month (A$)","=IF(COUNT(B5,E25)=2,B5*E25,"""")"
+"Cost now, per property per month (A$)","=IF(AND(N(B4)>0,N(B5)>0),B5*E25/B4,"""")"
+Reviewer minutes per property (parallel run only),"=IF(AND(N(B4)>0,COUNT(G8:G24)>0),G25/B4,"""")"
+Approval minutes per property (parallel run only),"=IF(AND(N(B4)>0,COUNT(H8:H24)>0),H25/B4,"""")"

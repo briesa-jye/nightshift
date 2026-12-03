@@ -5,6 +5,7 @@ import { Head } from "@/components/kit";
 import { useToast } from "@/components/toast";
 import { forget } from "@/lib/auth";
 import { download, useWorkspace, writeWorkspace } from "@/lib/store";
+import { upgrade } from "@/lib/upgrade";
 import { monthlyFee, money } from "@/lib/engine";
 import type { Workspace } from "@/lib/types";
 
@@ -21,16 +22,18 @@ function Form({ w }: { w: Workspace }) {
     const approvers = get("approvers").split("\n").map((x) => x.trim()).filter(Boolean);
     const feePct = Number(get("feePct")), openingBalance = Number(get("openingBalance"));
     if (!approvers.length) return setError("Keep at least one approver.");
+    const ackDays = Number(get("ackDays")), resolveDays = Number(get("resolveDays"));
+    if (!(ackDays >= 0 && resolveDays >= 0)) return setError("Check the complaint timeframes.");
     if (!(feePct >= 0 && feePct <= 100) || !Number.isFinite(openingBalance)) return setError("Check the fee and opening balance.");
     setError("");
-    update((c) => ({ ...c, agency: { ...c.agency, name: get("name") || c.agency.name, plan: get("plan") as "close" | "office", feePct, openingBalance, approvers, signoff: get("signoff"), reminder: get("reminder"), followup: get("followup") } }));
+    update((c) => ({ ...c, agency: { ...c.agency, name: get("name") || c.agency.name, plan: get("plan") as "close" | "office", feePct, openingBalance, ackDays, resolveDays, approvers, signoff: get("signoff"), reminder: get("reminder"), followup: get("followup") } }));
     toast("Settings saved");
   };
   const restore = async (file?: File) => {
     if (!file) return;
     try {
-      const next = JSON.parse(await file.text()) as Workspace;
-      const lists = ["tenancies", "bank", "invoices", "requests", "inspections", "questions", "aml", "ledger", "tasks", "supplierRules", "audit", "runs"] as const;
+      const next = upgrade(JSON.parse(await file.text()) as Workspace);
+      const lists = ["tenancies", "bank", "invoices", "requests", "inspections", "questions", "trades", "complaints", "safety", "recons", "ledger", "tasks", "supplierRules", "audit", "runs"] as const;
       if (next.v !== 1 || !next.agency?.approvers || lists.some((k) => !Array.isArray(next[k]))) throw new Error("shape");
       if (window.confirm("Replace this workspace with the backup?")) { writeWorkspace(next); toast("Backup restored"); }
     } catch { setError("That file is not a Nightshift backup."); }
@@ -48,6 +51,8 @@ function Form({ w }: { w: Workspace }) {
           <div className="rec-field"><label htmlFor="plan">Plan</label><select id="plan" name="plan" defaultValue={a.plan}><option value="close">Close</option><option value="office">Back office</option></select></div>
           <div className="rec-field"><label htmlFor="feePct">Management fee (%)</label><input id="feePct" name="feePct" type="number" step="0.01" min="0" defaultValue={a.feePct} required /></div>
           <div className="rec-field"><label htmlFor="openingBalance">Trust bank opening balance ($)</label><input id="openingBalance" name="openingBalance" type="number" step="0.01" defaultValue={a.openingBalance} required /><small>Money already held that is not in the ledger will show as a difference.</small></div>
+          <div className="rec-field"><label htmlFor="ackDays">Acknowledge complaints within (days)</label><input id="ackDays" name="ackDays" type="number" min="0" step="1" defaultValue={a.ackDays} required /></div>
+          <div className="rec-field"><label htmlFor="resolveDays">Respond to complaints within (days)</label><input id="resolveDays" name="resolveDays" type="number" min="0" step="1" defaultValue={a.resolveDays} required /><small>Your own targets. Check what your state and your agency policy require.</small></div>
           <div className="rec-field wide"><label htmlFor="approvers">Named approvers, one per line</label><textarea id="approvers" name="approvers" rows={3} defaultValue={a.approvers.join("\n")} required /><small>Include your own sign-up name to approve from this browser.</small></div>
           {area("signoff", "Sign-off", 3)}{area("reminder", "Arrears reminder wording", 7)}{area("followup", "Arrears follow-up wording", 6)}
         </div>

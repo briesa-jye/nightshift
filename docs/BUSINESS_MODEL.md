@@ -16,7 +16,7 @@ Julien Bek, ["Services: The New Software"](https://sequoiacap.com/article/servic
 | Autopilots sell to whoever buys the outcome. Copilots sell to the professional. | We sell to the principal or head of property management. |
 | Start with intelligence-heavy work (rules) and leave judgement (experience, taste) to people. | Matching, coding, chasing and drafting first. Rent strategy, disputes and owner relationships stay with the agency. |
 | Outsourced work is the wedge: there is already a budget and a habit of buying it outside. | Many agencies already use offshore assistants or contract bookkeepers. We replace a vendor, not a staff member. |
-| Win the outsourced task, then grow into insourced work as your data builds up. | Back office first, then leasing administration and compliance files. |
+| Win the outsourced task, then grow into insourced work as your data builds up. | Back office first, then leasing administration. |
 | About six dollars go to services for every dollar spent on software. | The agency's wage and outsourcing budget is the market, not its software line. |
 
 Property management is **not** one of the ten verticals in the article. Applying its test to this field is our own judgement.
@@ -27,7 +27,10 @@ Property management is **not** one of the ten verticals in the article. Applying
 - **Already outsourced.** Vendor listings show offshore plans around A$1,599 a month for 160 hours, against an estimated A$4,500 to A$8,000 a month for a local hire. These are vendor figures, not an independent benchmark.
 - **Verifiable output.** A reconciliation balances or it does not.
 - **Software leaves the work with the agency.** PropertyMe and others are adding AI features, mostly ones a person still operates.
-- **A new compliance load.** AML/CTF obligations have applied to real estate agents since 1 July 2026 (confirm the detail with AUSTRAC).
+
+## Scope
+
+Australian residential property management only. No sales work, and no AML/CTF customer due diligence files: those obligations attach to selling, buying and transferring property, and leasing and property management are generally treated as outside them (confirm against AUSTRAC guidance). An agency that also sells keeps that work with its sales side.
 
 ## Customer
 
@@ -46,6 +49,10 @@ Property management is **not** one of the ten verticals in the article. Applying
 | Lease renewals | Tracks dates, assembles the pack | Decides rent and terms |
 | Inspections | Drafts the report from photos and notes | Inspects and signs off |
 | Month end | Prepares statements and the close checklist | Approves disbursements |
+| Trust accounting | Property ledgers, trial balance, three-way reconciliation | Signs the reconciliation |
+| Trades | Keeps the register, checks licence and insurance dates, tracks jobs | Chooses the trade |
+| Complaints | Logs each one with response dates, drafts the acknowledgement | Resolves it |
+| Safety checks | Lists what is due | Books and certifies |
 
 Hard rule: **we never move trust money.** Payments, notices and anything with legal effect need a named person at the agency.
 
@@ -53,9 +60,8 @@ Hard rule: **we never move trust money.** Payments, notices and anything with le
 
 | Plan | Price (ex GST) | Includes |
 |---|---|---|
-| Close | A$6 per property per month | Receipting, reconciliation, invoices, month end |
-| Back office | A$11 per property per month | Close, plus arrears, maintenance, renewals, inspection drafts |
-| AML files (add-on) | A$35 per file | Customer due diligence file prepared for the agency to decide on |
+| Close | A$6 per property per month | Receipting, trust ledgers, reconciliation, invoices, month end |
+| Back office | A$11 per property per month | Close, plus arrears, maintenance, renewals, inspection drafts, trades, complaints, safety dates |
 
 - Minimum A$600 a month.
 - First month end runs in parallel with the current process, free.
@@ -91,7 +97,7 @@ IBISWorld counts 11,784 businesses in residential property leasing and managemen
 2. **Parallel run.** Compare our output with theirs line by line. Their agreement is the sales proof.
 3. **Replace the existing vendor** or absorb the backlog.
 4. **Channels:** trust auditors, bookkeepers, peer networks of principals.
-5. **Expand** to leasing administration, AML files, then other states.
+5. **Expand** to leasing administration, then other states.
 
 ## The moat
 
@@ -124,4 +130,3 @@ Every correction a reviewer makes becomes a rule: how this agency codes, which t
 - [DotVA: VA cost in Australia 2026](https://dotva.com.au/guides/va-cost-in-australia-2026/)
 - [Web Co Talent: real estate virtual assistants](https://webcotalent.au/hire-virtual-assistants/real-estate/)
 - [Collings: AI property platforms](https://www.collings.com.au/best-ai-property-platform-australia/)
-- [Hutly: AUSTRAC Tranche 2 for agents](https://www.hutly.com/blog/what-real-estate-agents-need-to-know-about-austrac-tranche-2)

@@ -24,7 +24,7 @@ export default function Metrics() {
       <div className="card mt">
         <div className="tbl-wrap"><table className="tbl tbl-stack">
           <thead><tr><th>Work</th><th>Waiting</th><th>Approved</th><th>Sent back</th><th className="r">Minutes</th></tr></thead>
-          <tbody>{kinds.map((k) => { const of = w.tasks.filter((t) => t.kind === k); return <tr key={k}><td><b style={{ textTransform: "capitalize" }}>{k === "aml" ? "AML" : k}</b></td><td data-l="Waiting">{of.filter((t) => t.status === "waiting").length}</td><td data-l="Approved">{of.filter((t) => t.status === "approved").length}</td><td data-l="Sent back">{of.filter((t) => t.status === "returned").length}</td><td className="r" data-l="Minutes">{(of.reduce((s, t) => s + (t.seconds ?? 0), 0) / 60).toFixed(1)}</td></tr>; })}</tbody>
+          <tbody>{kinds.map((k) => { const of = w.tasks.filter((t) => t.kind === k); return <tr key={k}><td><b style={{ textTransform: "capitalize" }}>{k}</b></td><td data-l="Waiting">{of.filter((t) => t.status === "waiting").length}</td><td data-l="Approved">{of.filter((t) => t.status === "approved").length}</td><td data-l="Sent back">{of.filter((t) => t.status === "returned").length}</td><td className="r" data-l="Minutes">{(of.reduce((s, t) => s + (t.seconds ?? 0), 0) / 60).toFixed(1)}</td></tr>; })}</tbody>
         </table></div>
       </div>
       <p className="disc">This is the agency’s approval time. The business model’s other measure, Nightshift reviewer time, needs a reviewer service that this preview does not have.</p>

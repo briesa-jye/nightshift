@@ -1,6 +1,6 @@
 // The overnight run. Pure functions only: workspace in, workspace out. No clock, storage or network,
 // so the same code can move to a server later. Nothing here ever moves money.
-import type { Agency, BankLine, Kind, Task, Tenancy, Workspace } from "./types";
+import type { Agency, BankLine, Kind, Task, Tenancy, Trade, Workspace } from "./types";
 
 export const round = (n: number) => Math.round(n * 100) / 100;
 export const money = (n: number) => (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-AU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -192,15 +192,17 @@ function nightlyDrafts(w: Workspace, today: string): Draft[] {
     });
   }
 
-  for (const f of w.aml) {
-    const labels: Record<string, string> = { identity: "identity document", address: "proof of address", ownership: "beneficial ownership", screening: "sanctions and PEP screening", funds: "source of funds" };
-    const gaps = Object.entries(f.checks).filter(([, ok]) => !ok).map(([k]) => labels[k]);
-    if (gaps.length) continue;
+  for (const c of w.complaints) {
+    if (c.resolved || c.acknowledged) continue;
+    const due = addDays(c.date, A.ackDays);
     out.push({
-      key: `aml:${f.id}`, kind: "aml", refId: f.id, check: true, reason: "File is complete. Your compliance officer sets the risk rating.",
-      title: `Decide risk: ${f.client} (${f.role.toLowerCase()})`, detail: `Opened ${nice(f.opened)} · all documents collected`, body: f.risk ?? "",
+      key: `complaint:${c.id}`, kind: "complaint", refId: c.id, tenancyId: c.tenancyId, check: true,
+      reason: today > due ? `Acknowledgement was due ${nice(due)}.` : `Acknowledge by ${nice(due)}. A person handles the complaint itself.`,
+      title: `Acknowledge complaint: ${c.from}`, detail: `${address(w, c.tenancyId)} · “${c.text}”`,
+      body: `Dear ${c.from},\n\nWe received your complaint on ${nice(c.date)}:\n“${c.text}”\n\nWe are looking into it and aim to respond by ${nice(addDays(c.date, A.resolveDays))}.\n\n${A.signoff}`,
     });
   }
+
   return out;
 }
 
@@ -244,7 +246,7 @@ function sync(w: Workspace, drafts: Draft[], scope: Kind[], now: string) {
   return { w: { ...w, seq, tasks: [...fresh, ...tasks] }, created: fresh.length, cleared: w.tasks.length - kept.length };
 }
 
-const NIGHTLY: Kind[] = ["receipt", "arrears", "notice", "invoice", "payment", "workorder", "renewal", "inspection", "reply", "aml"];
+const NIGHTLY: Kind[] = ["receipt", "arrears", "notice", "invoice", "payment", "workorder", "renewal", "inspection", "reply", "complaint"];
 
 export function runOvernight(w: Workspace, today: string, now: string): Workspace {
   const r = sync(w, nightlyDrafts(w, today), NIGHTLY, now);
@@ -257,17 +259,22 @@ export function prepareMonthEnd(w: Workspace, today: string, now: string): Works
   return log(r.w, now, "Nightshift", "Month end prepared", `${r.created} items for ${today.slice(0, 7)}`);
 }
 
-export type Decision = { who: string; today: string; now: string; body?: string; tenancyId?: string; seconds?: number };
+export type Decision = { who: string; today: string; now: string; body?: string; tenancyId?: string; tradeId?: string; seconds?: number };
 
 /** Why an item cannot be approved yet, or null. */
-export function blocker(w: Workspace, task: Task, d: Pick<Decision, "who" | "body" | "tenancyId">): string | null {
+export function blocker(w: Workspace, task: Task, d: Pick<Decision, "who" | "body" | "tenancyId" | "tradeId"> & { today?: string }): string | null {
   if (!w.agency.approvers.includes(d.who)) return "Choose a named approver.";
   const body = d.body ?? task.body ?? "";
   if (task.kind === "receipt" && !(d.tenancyId ?? task.tenancyId)) return "Choose which property paid.";
   if (task.kind === "invoice" && !w.invoices.find((i) => i.id === task.refId)?.tenancyId && !d.tenancyId) return "Choose a property for this invoice.";
   if ((task.kind === "payment" || task.kind === "disbursement" || task.kind === "fee") && held(w, task.tenancyId!) + 0.004 < (task.amount ?? 0)) return "Not enough is held for this property.";
-  if (task.kind === "aml" && !["Low", "Medium", "High"].includes(body)) return "Set a risk rating.";
   if (/\[your (decision|answer)\]/.test(body)) return "Fill in the parts marked for you.";
+  if (task.kind === "workorder") {
+    const trade = w.trades.find((t) => t.id === d.tradeId);
+    if (!trade) return "Choose a trade. Add them under Trades if they are not listed.";
+    const problem = tradeProblem(trade, d.today ?? task.created.slice(0, 10));
+    if (problem) return `${trade.business}: ${problem}. Update their record or choose someone else.`;
+  }
   return null;
 }
 
@@ -323,10 +330,15 @@ export function approve(w: Workspace, taskId: string, d: Decision): Workspace {
     entry("disbursement", task.amount!, "Paid to owner");
     outgoing(`PAID OWNER ${n.tenancies.find((t) => t.id === tid)?.owner ?? ""}`, task.amount!, tid!);
   }
-  if (task.kind === "workorder") n = { ...n, requests: n.requests.map((r) => (r.id === task.refId ? { ...r, closed: true } : r)) };
-  if (task.kind === "aml") n = { ...n, aml: n.aml.map((f) => (f.id === task.refId ? { ...f, risk: body as "Low" | "Medium" | "High" } : f)) };
+  let sent = body;
+  if (task.kind === "workorder") {
+    const trade = n.trades.find((t) => t.id === d.tradeId)!;
+    sent = `${body}\n\nAssigned to: ${trade.business}${trade.phone ? `, ${trade.phone}` : ""}`;
+    n = { ...n, requests: n.requests.map((r) => (r.id === task.refId ? { ...r, closed: true, tradeId: trade.id } : r)) };
+  }
+  if (task.kind === "complaint") n = { ...n, complaints: n.complaints.map((c) => (c.id === task.refId ? { ...c, acknowledged: d.today } : c)) };
 
-  n = { ...n, tasks: n.tasks.map((t) => (t.id === taskId ? { ...t, body, tenancyId: tid, status: "approved", by: d.who, at: d.now, seconds: d.seconds } : t)) };
+  n = { ...n, tasks: n.tasks.map((t) => (t.id === taskId ? { ...t, body: sent, tenancyId: tid, status: "approved", by: d.who, at: d.now, seconds: d.seconds } : t)) };
   return log(n, d.now, d.who, "Approved", task.title);
 }
 
@@ -351,9 +363,63 @@ export function monthEndChecklist(w: Workspace) {
     { label: "Bank reconciles to the cash book", ok: r.difference === 0 && r.unallocated === 0, note: `Difference ${money(r.difference)}, unallocated ${money(r.unallocated)}` },
     { label: "Supplier invoices coded and paid", ok: w.invoices.every((i) => i.paid), note: `${w.invoices.filter((i) => !i.paid).length} open` },
     { label: "Management fees charged", ok: w.tenancies.every((t) => unfeed(w, t.id) < 0.005) && waiting("fee") === 0, note: `${w.tenancies.filter((t) => unfeed(w, t.id) >= 0.005).length} properties to charge` },
+    { label: "No property ledger overdrawn", ok: w.tenancies.every((t) => held(w, t.id) > -0.005), note: `${w.tenancies.filter((t) => held(w, t.id) <= -0.005).length} overdrawn` },
     { label: "Owners paid", ok: w.tenancies.every((t) => held(w, t.id) < 0.005), note: `${w.tenancies.filter((t) => held(w, t.id) >= 0.005).length} with money held` },
   ];
 }
 
 export const PRICE: Record<Workspace["agency"]["plan"], number> = { close: 6, office: 11 };
-export const monthlyFee = (properties: number, plan: Workspace["agency"]["plan"], amlFiles = 0) => Math.max(600, properties * PRICE[plan]) + amlFiles * 35;
+export const monthlyFee = (properties: number, plan: Workspace["agency"]["plan"]) => Math.max(600, properties * PRICE[plan]);
+
+/** Why a trade should not be given work today, or null. A blank date means the agency has not recorded one. */
+export function tradeProblem(t: Trade, today: string): string | null {
+  if (t.licenceExpiry && t.licenceExpiry < today) return `licence expired ${nice(t.licenceExpiry)}`;
+  if (t.insuranceExpiry && t.insuranceExpiry < today) return `insurance expired ${nice(t.insuranceExpiry)}`;
+  return null;
+}
+
+export const dueState = (due: string, today: string, soon = 30) => (due < today ? "Overdue" : daysBetween(today, due) <= soon ? "Due soon" : "Current");
+
+/**
+ * Three-way position. Cash book: the opening balance plus every recorded bank line.
+ * Ledgers: what each property is owed, plus unallocated deposits and any opening money not yet given to a ledger.
+ */
+export function trustPosition(w: Workspace) {
+  const cashbook = bankBalance(w);
+  const properties = w.tenancies.map((t) => ({ tenancy: t, balance: held(w, t.id) }));
+  const { unallocated } = reconcile(w);
+  // Ledger entries for a property that has since been removed still count: the money is still held.
+  const orphaned = round(w.ledger.filter((e) => !w.tenancies.some((t) => t.id === e.tenancyId)).reduce((s, e) => s + (e.type === "rent" ? e.amount : -e.amount), 0));
+  const opening = w.agency.openingBalance;
+  const ledgers = round(properties.reduce((s, p) => s + p.balance, 0) + unallocated + opening + orphaned);
+  return { cashbook, ledgers, properties, unallocated, opening, orphaned };
+}
+
+/** Why today's reconciliation cannot be signed, or null. */
+export function reconBlocker(w: Workspace, statement: number, who: string): string | null {
+  if (!w.agency.approvers.includes(who)) return "Choose a named approver.";
+  const p = trustPosition(w);
+  if (!Number.isFinite(statement)) return "Enter the balance on your bank statement.";
+  if (Math.abs(statement - p.cashbook) >= 0.005) return `The statement and cash book differ by ${money(round(statement - p.cashbook))}.`;
+  if (Math.abs(p.cashbook - p.ledgers) >= 0.005) return `The cash book and ledgers differ by ${money(round(p.cashbook - p.ledgers))}.`;
+  if (p.properties.some((x) => x.balance <= -0.005)) return "A property ledger is overdrawn.";
+  return null;
+}
+
+export function signReconciliation(w: Workspace, statement: number, who: string, today: string, now: string): Workspace {
+  if (reconBlocker(w, statement, who)) return w;
+  const n = { ...w, seq: w.seq + 1, recons: [{ id: `t${w.seq}`, date: today, balance: statement, by: who, at: now }, ...w.recons] };
+  return log(n, now, who, "Signed reconciliation", `${nice(today)} at ${money(statement)}`);
+}
+
+/** Close a complaint. Needs a named person and what was done about it. */
+export function resolveComplaint(w: Workspace, id: string, resolution: string, who: string, today: string, now: string): Workspace {
+  const c = w.complaints.find((x) => x.id === id);
+  if (!c || c.resolved || !resolution.trim() || !w.agency.approvers.includes(who)) return w;
+  const n = {
+    ...w,
+    complaints: w.complaints.map((x) => (x.id === id ? { ...x, resolved: today, resolution: resolution.trim(), by: who } : x)),
+    tasks: w.tasks.filter((t) => !(t.status === "waiting" && t.key === `complaint:${id}`)),
+  };
+  return log(n, now, who, "Resolved complaint", `${c.from}: ${resolution.trim()}`);
+}

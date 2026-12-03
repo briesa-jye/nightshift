@@ -56,7 +56,6 @@ Include at least five who already pay for offshore or contract help, and at leas
 16. What did your last trust audit raise?
 17. Who has to agree before an outside provider gets a login?
 18. Does your insurer, franchise or auditor put limits on outsourcing?
-19. How are you handling AML/CTF customer due diligence, and who does it?
 
 ## 5. The offer (5 minutes)
 
@@ -64,9 +63,9 @@ Now describe it, in these words:
 
 > We do the repeatable back-office work overnight and leave it for you to approve. We never move trust money. For the first month we run beside your current process and compare the two line by line.
 
-20. What is the first thing that worries you?
-21. What would you need to see before relying on it?
-22. At A$11 per property per month for the full back office, or A$6 for the money side only, what do you think? *(Say the price, then stop talking.)*
+19. What is the first thing that worries you?
+20. What would you need to see before relying on it?
+21. At A$11 per property per month for the full back office, or A$6 for the money side only, what do you think? *(Say the price, then stop talking.)*
 
 ## The ask
 

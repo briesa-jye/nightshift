@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Workspace } from "./types";
+import { upgrade } from "./upgrade";
 
 const EVT = "nightshift:store";
 const KEY = "nightshift:ws";
@@ -8,7 +9,7 @@ const KEY = "nightshift:ws";
 const read = (): Workspace | null => {
   try {
     const w = JSON.parse(localStorage.getItem(KEY) ?? "null") as Workspace | null;
-    return w?.v === 1 ? w : null;
+    return w?.v === 1 ? upgrade(w) : null;
   } catch {
     return null;
   }

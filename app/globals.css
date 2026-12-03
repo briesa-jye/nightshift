@@ -480,7 +480,8 @@ img, svg { display: block; max-width: 100%; }
 
 .mini-bars { display: flex; align-items: flex-end; gap: 6px; height: 74px; margin-top: 12px; } .mini-bars i { flex: 1; border-radius: 5px; background: var(--action-light); } .mini-bars i:nth-last-child(-n+3) { background: var(--secondary); }
 /* Modules */
-.mod-grid { margin-top: 48px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.mod-grid { margin-top: 48px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 1100px) { .mod-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .mod { border-radius: 24px; background: var(--primary-ultra-light); padding: 28px; min-height: 420px; display: flex; flex-direction: column; transition: transform .3s, background .3s; height: 100%; }
 .mod:hover { transform: translateY(-3px); background: var(--action-light); }
 .mod-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; } .mod-top .eyebrow { color: var(--primary-semi-dark); }

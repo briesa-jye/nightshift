@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addDays, applyRent, approve, arrears, held, matchReceipt, monthEndChecklist, prepareMonthEnd, reconcile, runOvernight, sendBack, triage } from "../lib/engine.ts";
+import { addDays, applyRent, approve, arrears, held, matchReceipt, monthEndChecklist, prepareMonthEnd, reconcile, runOvernight, sendBack, triage, resolveComplaint, signReconciliation, trustPosition } from "../lib/engine.ts";
 import { sampleWorkspace } from "../lib/seed.ts";
 import { parseCsv, parseDate, toCsv } from "../lib/csv.ts";
 import { importRows } from "../lib/importers.ts";
@@ -85,7 +85,7 @@ test("invoice coding teaches a rule, then payment needs funds", () => {
 
 test("items needing a decision cannot be approved blank", () => {
   const w = run();
-  for (const k of ["renewal", "workorder", "aml"] as const) assert.equal(approve(w, find(w, k).id, d), w, k);
+  for (const k of ["renewal", "workorder"] as const) assert.equal(approve(w, find(w, k).id, d), w, k);
   assert.equal(sendBack(w, find(w, "renewal").id, d, "later").tasks.find((t) => t.kind === "renewal" && t.status === "returned")?.note, "later");
 });
 
@@ -122,4 +122,37 @@ test("a fee cannot take more than is held for the property", () => {
   const fee = w.tasks.find((t) => t.kind === "fee" && t.tenancyId === "t1")!;
   const drained = { ...w, ledger: [...w.ledger, { id: "ex", date: today, tenancyId: "t1", type: "bill" as const, amount: held(w, "t1"), memo: "x" }] };
   assert.equal(approve(drained, fee.id, d), drained);
+});
+
+test("a work order needs a trade whose licence and insurance are current", () => {
+  const w = run();
+  const task = find(w, "workorder", "q1");
+  const body = task.body!.replace("[your decision]", "$300");
+  assert.equal(approve(w, task.id, { ...d, body }), w, "no trade chosen");
+  assert.equal(approve(w, task.id, { ...d, body, tradeId: "s3" }), w, "insurance expired");
+  const ok = approve(w, task.id, { ...d, body, tradeId: "s1" });
+  assert.equal(ok.requests.find((r) => r.id === "q1")?.tradeId, "s1");
+  assert.match(ok.tasks.find((t) => t.id === task.id)!.body!, /Assigned to: Quickflow/);
+});
+
+test("complaints are drafted, acknowledged and closed by a named person", () => {
+  const w = run();
+  const acked = approve(w, find(w, "complaint").id, d);
+  assert.equal(acked.complaints[0].acknowledged, today);
+  assert.equal(resolveComplaint(w, "c1", "Called them", "Stranger", today, now), w);
+  assert.equal(resolveComplaint(w, "c1", "  ", d.who, today, now), w);
+  const done = resolveComplaint(w, "c1", "Called them", d.who, today, now);
+  assert.equal(done.complaints[0].resolved, today);
+  assert.equal(done.tasks.some((t) => t.kind === "complaint" && t.status === "waiting"), false);
+});
+
+test("a reconciliation is signed only when statement, cash book and ledgers agree", () => {
+  const w = fresh();
+  const p = trustPosition(w);
+  assert.equal(p.cashbook, p.ledgers);
+  assert.equal(signReconciliation(w, p.cashbook + 1, d.who, today, now), w);
+  assert.equal(signReconciliation(w, p.cashbook, "Stranger", today, now), w);
+  assert.equal(signReconciliation(w, p.cashbook, d.who, today, now).recons.length, 1);
+  const broken = { ...w, ledger: [] };
+  assert.equal(signReconciliation(broken, p.cashbook, d.who, today, now), broken);
 });

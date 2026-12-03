@@ -4,15 +4,15 @@ import { Empty } from "@/components/kit";
 import { useToast } from "@/components/toast";
 import { useUser } from "@/lib/auth";
 import { stamp, useWorkspace } from "@/lib/store";
-import { approve, blocker, CATEGORIES, reopen, sendBack } from "@/lib/engine";
+import { approve, blocker, CATEGORIES, reopen, sendBack, tradeProblem } from "@/lib/engine";
 import type { Task, Workspace } from "@/lib/types";
 
 const LABEL: Record<Task["kind"], string> = {
   receipt: "Receipt", arrears: "Arrears", notice: "Notice", invoice: "Coding", payment: "Payment", workorder: "Work order",
-  renewal: "Renewal", inspection: "Inspection", reply: "Reply", fee: "Fee", disbursement: "Owner payment", aml: "AML",
+  renewal: "Renewal", inspection: "Inspection", reply: "Reply", fee: "Fee", disbursement: "Owner payment", complaint: "Complaint",
 };
-const ACTION: Partial<Record<Task["kind"], string>> = { payment: "I’ve paid it, record it", disbursement: "I’ve paid it, record it", fee: "I’ve transferred it, record it", arrears: "Approve wording", reply: "Approve wording", workorder: "Approve work order", aml: "Record rating" };
-const SENDABLE: Task["kind"][] = ["arrears", "notice", "reply", "renewal", "workorder", "inspection", "disbursement"];
+const ACTION: Partial<Record<Task["kind"], string>> = { payment: "I’ve paid it, record it", disbursement: "I’ve paid it, record it", fee: "I’ve transferred it, record it", arrears: "Approve wording", reply: "Approve wording", workorder: "Approve work order", complaint: "Approve acknowledgement" };
+const SENDABLE: Task["kind"][] = ["arrears", "notice", "reply", "renewal", "workorder", "inspection", "disbursement", "complaint"];
 
 /** Whoever is signed in. The engine refuses anyone not named as an approver in Settings. */
 export function useApprover() {
@@ -27,6 +27,7 @@ function Item({ task, w, open, toggle }: { task: Task; w: Workspace; open: boole
   const [body, setBody] = useState<string | null>(null);
   const [pick, setPick] = useState(task.tenancyId ?? "");
   const [note, setNote] = useState("");
+  const [trade, setTrade] = useState("");
   const [error, setError] = useState("");
   const opened = useRef(0);
   const text = body ?? task.body ?? "";
@@ -35,7 +36,7 @@ function Item({ task, w, open, toggle }: { task: Task; w: Workspace; open: boole
 
   const click = () => { if (!open) opened.current = Date.now(); setError(""); toggle(); };
   const ok = () => {
-    const d = { who, ...stamp(), body: task.body === undefined ? undefined : text, tenancyId: pick || undefined, seconds: seconds() };
+    const d = { who, ...stamp(), body: task.body === undefined ? undefined : text, tenancyId: pick || undefined, tradeId: trade || undefined, seconds: seconds() };
     const why = blocker(w, task, d);
     if (why) return setError(why);
     update((cur) => approve(cur, task.id, d));
@@ -60,12 +61,19 @@ function Item({ task, w, open, toggle }: { task: Task; w: Workspace; open: boole
               </select>
             </div>
           )}
+          {task.status === "waiting" && task.kind === "workorder" && (
+            <div className="rec-field"><label htmlFor={`t-${task.id}`}>Trade</label>
+              <select id={`t-${task.id}`} value={trade} onChange={(e) => { setTrade(e.target.value); setError(""); }}>
+                <option value="">Choose…</option>
+                {w.trades.map((t) => { const bad = tradeProblem(t, stamp().today); return <option key={t.id} value={t.id}>{t.business} · {t.category}{bad ? ` · ${bad}` : ""}</option>; })}
+              </select>
+            </div>
+          )}
           {task.body !== undefined && (task.status !== "waiting" ? <pre className="doc">{task.body}</pre>
-            : task.kind === "invoice" || task.kind === "aml" ? (
-              <div className="rec-field"><label htmlFor={`b-${task.id}`}>{task.kind === "aml" ? "Risk rating (your decision)" : "Category"}</label>
+            : task.kind === "invoice" ? (
+              <div className="rec-field"><label htmlFor={`b-${task.id}`}>Category</label>
                 <select id={`b-${task.id}`} value={text} onChange={(e) => setBody(e.target.value)}>
-                  {task.kind === "aml" && <option value="">Choose…</option>}
-                  {(task.kind === "aml" ? ["Low", "Medium", "High"] : CATEGORIES).map((c) => <option key={c}>{c}</option>)}
+                  {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
                 </select>
               </div>
             ) : (

@@ -3,10 +3,10 @@ import { useState } from "react";
 import { Reveal, Pilot } from "./ui";
 
 const tabs = [
-  { k: "Money", big: "Daily", label: "reconciliation", h: "Trust account work, prepared every day.", p: "Small differences are easier to find the next morning than at month end.", l: ["Rent receipts matched to tenancies", "Bank reconciliation prepared", "Supplier invoices read and coded"], q: "Is yesterday balanced, and if not, why?" },
+  { k: "Money", big: "Daily", label: "reconciliation", h: "Trust account work, prepared every day.", p: "Small differences are easier to find the next morning than at month end.", l: ["Property ledgers and trial balance", "Three-way reconciliation", "Receipts matched and invoices coded"], q: "Is yesterday balanced, and if not, why?" },
   { k: "Tenancies", big: "90d", label: "look-ahead", h: "Dates that don’t slip.", p: "Arrears, renewals and inspections tracked against your own timelines.", l: ["Arrears steps in your wording", "Renewal packs with ledger history", "Inspection reports drafted from photos"], q: "What is about to become a problem?" },
-  { k: "Maintenance", big: "24/7", label: "intake", h: "Requests sorted before you read them.", p: "Each request is summarised, graded for urgency and turned into a draft work order. Urgent ones follow your escalation list.", l: ["Triage by urgency", "Draft work orders", "Spend waits for approval"], q: "Which of these can’t wait?" },
-  { k: "Compliance", big: "7yr", label: "record keeping", h: "A file for every decision.", p: "AML/CTF duties apply to real estate agents from 1 July 2026. We prepare the file; your agency makes the call and stays responsible.", l: ["Due diligence documents collected", "Missing items flagged", "Audit trail kept"], q: "Could we show how we decided this?" },
+  { k: "Maintenance", big: "24/7", label: "intake", h: "Requests sorted before you read them.", p: "Each request is graded for urgency and turned into a draft work order. Trades with expired licence or insurance dates cannot be assigned.", l: ["Triage by urgency", "Trades register with expiry checks", "Spend waits for approval"], q: "Which of these can’t wait?" },
+  { k: "Records", big: "100%", label: "of actions logged", h: "A record for every decision.", p: "Who approved what, when and why is kept in one log. Your agency makes the call and stays responsible.", l: ["Complaints register with due dates", "Named approver on every action", "Audit log you can export"], q: "Could we show how we decided this?" },
 ];
 
 export function Features() {
@@ -47,7 +47,10 @@ const work: [string, string, string, string][] = [
   ["Inspections", "Report drafted from your photos and notes.", "Drafts the report", "Inspect and sign off"],
   ["Month end", "Owner statements and the close checklist.", "Prepares the close", "Approve disbursements"],
   ["Owner questions", "Answers drafted from the ledger and file.", "Drafts replies", "Own the relationship"],
-  ["AML files", "Documents gathered and gaps listed.", "Builds the file", "Decide the risk"],
+  ["Trust accounting", "Property ledgers, trial balance and three-way reconciliation.", "Prepares and checks", "Sign off"],
+  ["Trades", "Licence and insurance dates checked before work is given.", "Tracks jobs and expiries", "Choose the trade"],
+  ["Complaints", "Logged with response dates, from receipt to outcome.", "Drafts the acknowledgement", "Resolve it"],
+  ["Safety checks", "Smoke alarm, gas and pool dates you set, in one list.", "Flags what is due", "Book and certify"],
 ];
 
 export function Work() {
@@ -152,8 +155,8 @@ export function Systems() {
 }
 
 const plans = [
-  { n: "Close", rate: 6, tag: "The money side, daily and monthly.", l: ["Receipting", "Bank reconciliation", "Supplier invoices", "Month-end pack"] },
-  { n: "Back office", rate: 11, tag: "The whole repeatable load.", pop: true, l: ["Everything in Close", "Arrears follow-up", "Maintenance triage", "Renewal packs", "Inspection report drafts"] },
+  { n: "Close", rate: 6, tag: "The money side, daily and monthly.", l: ["Receipting", "Trust ledgers and reconciliation", "Supplier invoices", "Month-end pack"] },
+  { n: "Back office", rate: 11, tag: "The whole repeatable load.", pop: true, l: ["Everything in Close", "Arrears follow-up", "Maintenance triage", "Renewal packs", "Inspection report drafts", "Trades, complaints and safety dates"] },
 ];
 const MIN = 600;
 const aud = (n: number) => "A$" + Math.round(n).toLocaleString("en-AU");
@@ -168,7 +171,7 @@ export function Pricing() {
     <section className="section-md bg-white" id="pricing">
       <div className="wrap">
         <Reveal><h2 className="h-h2" style={{ maxWidth: "10em" }}>Priced by the property, not the seat.</h2></Reveal>
-        <Reveal delay={80}><p style={{ marginTop: 16, maxWidth: "38em", color: "var(--primary-dark)", fontSize: "var(--text-sm)" }}>Pilot pricing, excluding GST. Minimum {aud(MIN)} a month. AML file preparation is an add-on at A$35 per file.</p></Reveal>
+        <Reveal delay={80}><p style={{ marginTop: 16, maxWidth: "38em", color: "var(--primary-dark)", fontSize: "var(--text-sm)" }}>Pilot pricing, excluding GST. Minimum {aud(MIN)} a month.</p></Reveal>
         <div className="price-grid flat">
           {plans.map((x) => (
             <div key={x.n} className={`price ${x.pop ? "pop" : ""}`}>
@@ -267,7 +270,7 @@ const faqs = [
   ["Is this software?", "It is a service that uses software. You pay for the work to be prepared and checked. Your team does not need to learn a new system to run it."],
   ["Does it replace our property managers?", "No. It takes the repeatable back office. Owners, tenants, disputes, hardship and pricing advice stay with your people."],
   ["Can you move trust money?", "No. We prepare the work. Payments and disbursements are authorised and released by your agency."],
-  ["Who is responsible for compliance?", "Your agency and licensee keep their legal obligations, including trust account and AML/CTF duties. We prepare records to help you meet them."],
+  ["Who is responsible for compliance?", "Your agency and licensee keep their legal obligations, including trust accounting and tenancy duties. We prepare records to help you meet them."],
   ["Which platforms do you work with?", "The pilot starts with exports and a limited user account. We will confirm what is possible with your platform before you commit."],
   ["Do people see our data?", "A reviewer checks items the system is unsure about. Access, hosting and handling are agreed in writing before any real data is shared."],
   ["Is Nightshift available now?", "Not as a service. You can try a preview of the platform in your browser: it applies fixed rules to made-up or imported data, keeps everything on your device, and does not connect to banks or trust accounting software."],

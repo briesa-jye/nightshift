@@ -98,7 +98,8 @@ const jobs = [
   { k: "Pay suppliers on time", chips: [["Invoice", "Read and coded"], ["Work order", "Matched"], ["Payment", "You authorise"]] },
   { k: "Get through month end", chips: [["Fees", "Checked"], ["Statements", "Drafted"], ["Disbursement", "You approve"]] },
   { k: "Stay ahead of renewals", chips: [["90 days", "Lease flagged"], ["Pack", "History attached"], ["Rent", "Your decision"]] },
-  { k: "Keep AML files complete", chips: [["Documents", "Collected"], ["Gaps", "Flagged"], ["Risk call", "Your officer"]] },
+  { k: "Close out complaints", chips: [["Received", "Logged with dates"], ["Reply", "Acknowledgement drafted"], ["Outcome", "You resolve it"]] },
+  { k: "Answer owner questions", chips: [["Question", "Logged"], ["Reply", "Drafted from the ledger"], ["Send", "You approve"]] },
 ];
 const spots = [{ left: "4%", top: "14%" }, { right: "6%", top: "38%" }, { left: "18%", bottom: "10%" }];
 
@@ -140,7 +141,7 @@ export function Jobs() {
 const doors = [
   ["d1", "Overnight", "Daily work, ready at 7am.", "Receipts matched, reconciliation prepared, new invoices coded and today’s arrears list ready.", "Reconciliation", 92],
   ["d2", "Month end", "A close you check, not build.", "Fees, bills, owner statements and the checklist, prepared before you sit down.", "Close pack", 100],
-  ["d3", "Compliance", "Files that are complete before anyone asks.", "Customer due diligence documents collected and gaps flagged for your compliance officer.", "File readiness", 68],
+  ["d3", "Records", "Every action has a reason.", "Approvals, send-backs and overnight runs are logged, so you can show what happened and who decided.", "Audit trail", 100],
 ] as const;
 
 export function Doors() {

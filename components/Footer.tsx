@@ -46,7 +46,7 @@ export function Footer() {
             ))}
           </div>
           <div className="footer-bottom"><span>© 2026 Nightshift</span></div>
-          <p className="disclaimer">Nightshift is a concept in development. Figures shown in product illustrations are examples. Nothing here is legal, accounting or financial advice. Agencies remain responsible for their trust accounting, tenancy and AML/CTF obligations.</p>
+          <p className="disclaimer">Nightshift is a concept in development. Figures shown in product illustrations are examples. Nothing here is legal, accounting or financial advice. Agencies remain responsible for their trust accounting and tenancy obligations.</p>
         </div>
         <div className="footer-mark" aria-hidden><span>night</span></div>
       </footer>
