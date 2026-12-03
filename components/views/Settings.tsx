@@ -3,7 +3,8 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Head } from "@/components/kit";
 import { useToast } from "@/components/toast";
-import { forget } from "@/lib/auth";
+import { forget, useUser } from "@/lib/auth";
+import { deleteWorkspace } from "@/lib/cloud";
 import { download, useWorkspace, writeWorkspace } from "@/lib/store";
 import { upgrade } from "@/lib/upgrade";
 import { monthlyFee, money } from "@/lib/engine";
@@ -13,6 +14,7 @@ function Form({ w }: { w: Workspace }) {
   const { update } = useWorkspace();
   const toast = useToast();
   const router = useRouter();
+  const account = useUser().user?.id;
   const [error, setError] = useState("");
   const a = w.agency;
   const save = (e: FormEvent<HTMLFormElement>) => {
@@ -68,7 +70,7 @@ function Form({ w }: { w: Workspace }) {
       </div>
       <div className="card mt">
         <h3>Your data</h3>
-        <p className="soft mt">Everything is stored in this browser only. Clearing browser data deletes it.</p>
+        <p className="soft mt">{account ? "Saved to your account, with a copy in this browser while you are signed in." : "Everything is stored in this browser only. Clearing browser data deletes it."}</p>
         <div className="q-acts mt">
           <button className="btn btn-sm btn-ghost-dark" onClick={() => download("nightshift-backup.json", JSON.stringify(w, null, 2), "application/json")}>Download backup</button>
           <label className="rec-field">Restore a backup<input type="file" accept=".json,application/json" onChange={(e) => { restore(e.target.files?.[0]); e.target.value = ""; }} /></label>
@@ -76,8 +78,15 @@ function Form({ w }: { w: Workspace }) {
       </div>
       <div className="card mt danger-zone">
         <h3>Delete workspace</h3>
-        <p className="soft mt">Removes every record from this browser. This cannot be undone.</p>
-        <button className="btn btn-sm btn-danger mt" onClick={() => { if (window.confirm("Delete everything in this workspace? This cannot be undone.")) { forget(); writeWorkspace(null); router.push("/"); } }}>Delete everything</button>
+        <p className="soft mt">{account ? "Removes the saved workspace from your account and signs you out. The sign-in itself stays." : "Removes every record from this browser."} This cannot be undone.</p>
+        <button className="btn btn-sm btn-danger mt" onClick={async () => {
+          if (!window.confirm("Delete everything in this workspace? This cannot be undone.")) return;
+          try {
+            if (account) await deleteWorkspace();
+            else { forget(); writeWorkspace(null); }
+            router.push("/");
+          } catch { setError("Could not delete. Check your connection and try again."); }
+        }}>Delete everything</button>
       </div>
     </>
   );

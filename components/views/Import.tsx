@@ -28,7 +28,7 @@ export default function Import() {
   };
   return (
     <>
-      <Head title="Import" sub="CSV only, read in your browser. Nothing is uploaded. Use made-up data in this preview." />
+      <Head title="Import" sub="CSV only, read in your browser. With an account, the imported rows are saved online. Use made-up data in this preview." />
       {result && <div className={`flash ${result.errors.length ? "bad" : "ok"}`} role="status"><span>{result.title} {result.errors.slice(0, 5).join(" · ")}</span><Link href="/dashboard">Go to Today</Link></div>}
       <div className="p-grid g3">
         {KINDS.map(([kind, title, note]) => (

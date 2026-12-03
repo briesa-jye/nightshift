@@ -6,9 +6,33 @@ import { upgrade } from "./upgrade";
 const EVT = "nightshift:store";
 const KEY = "nightshift:ws";
 
+// The demo lives under KEY. A signed-in account has its own cached copy, so the two never mix.
+const BACKEND = "nightshift:account";
+let push: ((w: Workspace) => void) | null = null;
+const keyFor = (id: string | null) => (id ? `${KEY}:${id}` : KEY);
+const currentKey = () => keyFor(localStorage.getItem(BACKEND));
+export function setBackend(id: string | null, onWrite?: (w: Workspace) => void) {
+  if (id) localStorage.setItem(BACKEND, id);
+  else localStorage.removeItem(BACKEND);
+  push = onWrite ?? null;
+  window.dispatchEvent(new Event(EVT));
+}
+/** The cached copy for an account, with what we know about the saved version. */
+export const cacheFor = (id: string) => ({
+  read() {
+    const meta = JSON.parse(localStorage.getItem(`${keyFor(id)}:meta`) ?? "null") as { version: number | null; dirty: boolean } | null;
+    return { data: JSON.parse(localStorage.getItem(keyFor(id)) ?? "null") as Workspace | null, version: meta?.version ?? null, dirty: meta?.dirty ?? false };
+  },
+  write(data: Workspace | null, version: number | null, dirty: boolean) {
+    if (data) localStorage.setItem(keyFor(id), JSON.stringify(data));
+    else localStorage.removeItem(keyFor(id));
+    localStorage.setItem(`${keyFor(id)}:meta`, JSON.stringify({ version, dirty }));
+  },
+});
+
 const read = (): Workspace | null => {
   try {
-    const w = JSON.parse(localStorage.getItem(KEY) ?? "null") as Workspace | null;
+    const w = JSON.parse(localStorage.getItem(currentKey()) ?? "null") as Workspace | null;
     return w?.v === 1 ? upgrade(w) : null;
   } catch {
     return null;
@@ -16,8 +40,9 @@ const read = (): Workspace | null => {
 };
 
 export function writeWorkspace(w: Workspace | null) {
-  if (w) localStorage.setItem(KEY, JSON.stringify(w));
-  else localStorage.removeItem(KEY);
+  if (w) localStorage.setItem(currentKey(), JSON.stringify(w));
+  else localStorage.removeItem(currentKey());
+  if (w) push?.(w);
   window.dispatchEvent(new Event(EVT));
 }
 export const hasWorkspace = () => read() !== null;

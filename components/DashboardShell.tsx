@@ -7,6 +7,8 @@ import Boot from "./Boot";
 import { ToastProvider } from "./toast";
 import { OPEN_PREVIEW, signOut, useUser } from "@/lib/auth";
 import { enterPreview } from "@/lib/preview";
+import { CLOUD } from "@/lib/supabase";
+import { cloudStatus, connect, disconnect, retrySave } from "@/lib/cloud";
 import { stamp, useWorkspace } from "@/lib/store";
 import { autoRun, forAgency, monthlyFee, money, needsReview } from "@/lib/engine";
 
@@ -36,20 +38,37 @@ export default function DashboardShell({ children }: { children: React.ReactNode
   }, []);
 
   const loaded = ready && wsReady;
+
+  // A signed-in account is checked and its workspace loaded before anything is shown.
+  const accountId = user?.id;
+  const [linked, setLinked] = useState<string | null>(null);
+  const [saving, setSaving] = useState(cloudStatus());
   useEffect(() => {
-    if (!loaded || (user && ws)) return;
-    if (OPEN_PREVIEW) enterPreview(user);
-    else router.replace(user ? "/signup" : "/signin");
-  }, [loaded, user, ws, router]);
-  useEffect(() => setOpen(false), [path]);
+    if (!CLOUD || !accountId) return;
+    connect().then(
+      (u) => (u ? setLinked(u.id!) : disconnect().then(() => router.replace("/signin"))),
+      () => router.replace("/signin?offline"),
+    );
+    const change = () => setSaving(cloudStatus());
+    window.addEventListener("nightshift:cloud", change);
+    window.addEventListener("online", retrySave);
+    return () => { window.removeEventListener("nightshift:cloud", change); window.removeEventListener("online", retrySave); };
+  }, [accountId, router]);
+  const waitingForAccount = CLOUD && Boolean(accountId) && linked !== accountId;
   // The shift runs by itself whenever something new arrives. autoRun writes nothing when nothing changed.
   useEffect(() => {
-    if (!ws) return;
+    if (!ws || waitingForAccount) return;
     const s = stamp();
     if (autoRun(ws, s.today, s.now) !== ws) update((c) => autoRun(c, s.today, s.now));
-  }, [ws, update]);
+  }, [ws, update, waitingForAccount]);
+  useEffect(() => {
+    if (!loaded || waitingForAccount || (user && ws)) return;
+    if (OPEN_PREVIEW) enterPreview(user);
+    else router.replace(user ? "/signup" : "/signin");
+  }, [loaded, waitingForAccount, user, ws, router]);
+  useEffect(() => setOpen(false), [path]);
 
-  if (!flipped || !loaded || !user || !ws) return <Boot />;
+  if (!flipped || !loaded || waitingForAccount || !user || !ws) return <Boot />;
 
   const isOn = (href: string) => (href === "/dashboard" ? path === href : path.startsWith(href));
   const waiting = forAgency(ws.tasks).length;
@@ -86,8 +105,15 @@ export default function DashboardShell({ children }: { children: React.ReactNode
             </button>
             <span className="p-crumb">{all.find((n) => isOn(n[0]))?.[1] ?? "Morning report"}</span>
             <div className="p-top-r" style={{ marginLeft: "auto" }}>
-              <span className="pill-tag">Preview · this browser only</span>
-              <button className="btn btn-sm btn-ghost-dark" onClick={() => { signOut(); router.push("/"); }}>Sign out</button>
+              {!accountId ? <span className="pill-tag">{CLOUD ? "Demo · this browser only" : "Preview · this browser only"}</span>
+                : saving === "offline" ? <button className="pill-tag high" onClick={retrySave}>Not saved · retry</button>
+                : <span className="pill-tag" role="status">{saving === "saving" ? "Saving…" : saving === "replaced" ? "Updated from another device" : "Saved"}</span>}
+              <button className="btn btn-sm btn-ghost-dark" onClick={async () => {
+                if (!accountId) { signOut(); return router.push("/"); }
+                if (saving !== "saved" && saving !== "replaced" && !window.confirm("Some changes are not saved yet and will be lost. Sign out anyway?")) return;
+                await disconnect();
+                router.push("/");
+              }}>Sign out</button>
             </div>
           </header>
           <main id="main" className="p-content" key={path}>{children}</main>

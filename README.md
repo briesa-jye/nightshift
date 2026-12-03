@@ -33,7 +33,7 @@ It follows the idea in the business model, that the finished work is what is sol
 
 ## What this preview is not
 
-- No server, database or real authentication. Sign-in only remembers who is using this browser.
+- No server, database or real authentication unless Supabase is configured (see below).
 - No bank feeds, trust accounting software integration, email or SMS sending.
 - No AI model: matching, coding and drafting are fixed rules.
 - The reviewer desk is in the same browser as the agency's screens: there are no separate staff accounts. No billing.
@@ -42,6 +42,16 @@ It follows the idea in the business model, that the finished work is what is sol
 
 ## Signing in
 
-Create an account at `/signup`; it is kept in that browser only. For a ready-made login on your own machine, copy `.env.example` to `.env.local`, fill it in and restart the dev server.
+Without Supabase configured (below), this is the browser-only preview: `OPEN_PREVIEW` in `lib/auth.ts` is on and Sign in goes straight to the dashboard.
 
-While the platform is being built, `OPEN_PREVIEW` in `lib/auth.ts` is `true`: Sign in goes straight to the dashboard with no login. Set it to `false` to require sign-in again.
+## Supabase
+
+Real accounts and saved workspaces, off unless configured.
+
+1. Run `supabase/schema.sql` in the project's SQL Editor.
+2. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local` and on the host.
+3. Under Authentication, set the Site URL and allow the `/signin` address of each site as a redirect URL.
+
+`.env.production` holds the project’s public values for deployed builds.
+
+With these set, Sign in needs an account and a separate button opens the browser-only demo. Each account has one workspace, protected by row level security. Not yet: shared agency teams, separate reviewer accounts, password reset, or runs while nobody has the app open.

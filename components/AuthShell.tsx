@@ -13,7 +13,7 @@ export default function AuthShell({ children, title, sub, alt }: { children: Rea
           <p>Receipts matched, arrears drafted, invoices coded and month end prepared, waiting for your approval.</p>
           <div className="auth-pills"><span>Receipting</span><span>Arrears</span><span>Maintenance</span><span>Month end</span></div>
         </div>
-        <small>Preview. Your data stays in this browser. Do not enter real tenant or owner details.</small>
+        <small>Preview. Do not enter real tenant or owner details.</small>
       </aside>
       <main className="auth-main">
         <div className="auth-card">

@@ -1,23 +1,27 @@
 "use client";
 import { useEffect, useState } from "react";
+import { CLOUD } from "./supabase";
 import { hashPassword, localLogin, newSalt, sameEmail } from "./password";
 
 // Preview sign-in: checked in this browser only, with no server. It is not a security boundary.
-export type User = { name: string; email: string };
+export type User = { name: string; email: string; id?: string };
 type Saved = User & { salt?: string; hash?: string };
 const KEY = "nightshift:user";
 const SESSION = "nightshift:session";
 
 /** While building: no login needed, the dashboard opens for anyone. Set to false to require sign-in again. */
-export const OPEN_PREVIEW = true;
+// With a Supabase project configured there are real accounts, so nothing opens by itself.
+export const OPEN_PREVIEW = !CLOUD;
 const parse = (key: string): Saved | null => {
   try {
     const v = JSON.parse(localStorage.getItem(key) ?? "null") as Saved | null;
     return v && typeof v === "object" && v.email ? v : null;
   } catch { return null; }
 };
-export function startSession({ name, email }: User) {
-  localStorage.setItem(SESSION, JSON.stringify({ name, email }));
+export function startSession({ name, email, id }: User) {
+  const next = JSON.stringify({ name, email, id });
+  if (localStorage.getItem(SESSION) === next) return;
+  localStorage.setItem(SESSION, next);
   window.dispatchEvent(new Event("nightshift:auth"));
 }
 /** Create the account for this browser and sign in. */

@@ -273,7 +273,7 @@ const faqs = [
   ["Who is responsible for compliance?", "Your agency and licensee keep their legal obligations, including trust accounting and tenancy duties. We prepare records to help you meet them."],
   ["Which platforms do you work with?", "The pilot starts with exports and a limited user account. We will confirm what is possible with your platform before you commit."],
   ["Do people see our data?", "A reviewer checks items the system is unsure about. Access, hosting and handling are agreed in writing before any real data is shared."],
-  ["Is Nightshift available now?", "Not as a service. You can try a preview of the platform in your browser: it applies fixed rules to made-up or imported data, keeps everything on your device, and does not connect to banks or trust accounting software."],
+  ["Is Nightshift available now?", "Not as a service. You can try a preview of the platform in your browser: it applies fixed rules to made-up or imported data, and does not connect to banks or trust accounting software. The demo stays on your device; an account saves your workspace online. Do not enter real tenant or owner details yet."],
 ];
 
 export function Faq() {
