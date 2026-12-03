@@ -3,7 +3,6 @@ import { useState } from "react";
 import { FormModal, Head, type Field } from "@/components/kit";
 import { stamp, useWorkspace } from "@/lib/store";
 import Queue from "./Queue";
-import { RunButton } from "./Today";
 
 type Add = "request" | "inspection" | "question";
 
@@ -33,7 +32,7 @@ export default function Inbox() {
   const sections: [string, Add | null, string][] = [["Maintenance", "request", "workorder"], ["Inspections", "inspection", "inspection"], ["Owner questions", "question", "reply"], ["Lease renewals", null, "renewal"]];
   return (
     <>
-      <Head title="Inbox" sub="Add what came in, then run the shift to get drafts. Renewals appear 90 days before a lease ends."><RunButton /></Head>
+      <Head title="Inbox" sub="Add what came in and the drafts prepare themselves. Renewals appear 90 days before a lease ends."></Head>
       {sections.map(([title, kind, task]) => (
         <div className="card mt" key={title}>
           <div className="card-head"><h3>{title}</h3>{kind && <button className="btn btn-sm btn-ghost-dark" disabled={!w.tenancies.length} onClick={() => setAdd(kind)}>Add</button>}</div>

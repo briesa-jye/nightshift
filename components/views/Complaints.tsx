@@ -5,7 +5,6 @@ import { stamp, useWorkspace } from "@/lib/store";
 import { addDays, nice, resolveComplaint } from "@/lib/engine";
 import type { Complaint } from "@/lib/types";
 import Queue, { useApprover } from "./Queue";
-import { RunButton } from "./Today";
 
 export default function Complaints() {
   const { ws: w, update } = useWorkspace();
@@ -25,9 +24,8 @@ export default function Complaints() {
   const state = (c: Complaint) => c.resolved ? "Resolved" : today > addDays(c.date, w.agency.resolveDays) ? "Response overdue" : !c.acknowledged ? (today > addDays(c.date, w.agency.ackDays) ? "Acknowledgement overdue" : "New") : "Open";
   return (
     <>
-      <Head title="Complaints" sub="Every complaint, its due dates and how it ended. The shift drafts the acknowledgement; a person deals with the rest.">
+      <Head title="Complaints" sub="Every complaint, its due dates and how it ended. The acknowledgement is drafted for you; a person deals with the rest.">
         <button className="btn btn-ghost-dark" onClick={() => setAdding(true)}>Log complaint</button>
-        <RunButton />
       </Head>
       <div className="card"><div className="card-head"><h3>Acknowledgements to approve</h3></div><Queue w={w} tasks={w.tasks.filter((t) => t.status === "waiting" && t.kind === "complaint")} /></div>
       <div className="card mt">

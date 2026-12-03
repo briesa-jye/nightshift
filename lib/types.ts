@@ -31,6 +31,8 @@ export type Task = {
   amount?: number; tenancyId?: string; refId: string; check: boolean; reason: string;
   created: string; status: "waiting" | "approved" | "returned";
   by?: string; at?: string; note?: string; seconds?: number;
+  /** Set when a Nightshift reviewer has checked a doubtful item and passed it to the agency. */
+  reviewed?: { at: string; seconds: number; changed: boolean; note?: string };
 };
 export type SupplierRule = { supplier: string; category: string };
 export type Audit = { id: string; at: string; who: string; action: string; detail: string };

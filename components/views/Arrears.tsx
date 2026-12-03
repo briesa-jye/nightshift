@@ -3,7 +3,6 @@ import { Empty, Head, Stat } from "@/components/kit";
 import { stamp, useWorkspace } from "@/lib/store";
 import { arrears, money, nice } from "@/lib/engine";
 import Queue from "./Queue";
-import { RunButton } from "./Today";
 
 export default function Arrears() {
   const { ws: w } = useWorkspace();
@@ -12,7 +11,7 @@ export default function Arrears() {
   const rows = w.tenancies.map((t) => ({ t, a: arrears(t, today) })).filter((x) => x.a.step).sort((a, b) => b.a.days - a.a.days);
   return (
     <>
-      <Head title="Arrears" sub="Reminder from day 1, follow-up from day 4, notice draft from day 14. A person approves every one."><RunButton /></Head>
+      <Head title="Arrears" sub="Reminder from day 1, follow-up from day 4, notice draft from day 14. A person approves every one."></Head>
       <div className="p-grid g3">
         <Stat dark label="Outstanding" value={money(rows.reduce((s, x) => s + x.a.owing, 0))} />
         <Stat label="Tenancies behind" value={rows.length} note={`of ${w.tenancies.length}`} />

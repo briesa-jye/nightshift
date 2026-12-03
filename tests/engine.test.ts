@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addDays, applyRent, approve, arrears, held, matchReceipt, monthEndChecklist, prepareMonthEnd, reconcile, runOvernight, sendBack, triage, resolveComplaint, signReconciliation, trustPosition } from "../lib/engine.ts";
+import { addDays, applyRent, approve, arrears, held, matchReceipt, monthEndChecklist, prepareMonthEnd, reconcile, runOvernight, sendBack, triage, resolveComplaint, signReconciliation, trustPosition, autoRun, forAgency, needsReview, release, reviewStats } from "../lib/engine.ts";
 import { sampleWorkspace } from "../lib/seed.ts";
 import { parseCsv, parseDate, toCsv } from "../lib/csv.ts";
 import { importRows } from "../lib/importers.ts";
@@ -16,6 +16,9 @@ test("sample books reconcile before and after the run", () => {
   assert.equal(reconcile(fresh()).difference, 0);
   assert.equal(reconcile(run()).difference, 0);
 });
+
+/** Everything our reviewer would pass on. */
+const checked = (w: ReturnType<typeof run>) => w.tasks.filter(needsReview).reduce((n, t) => release(n, t.id, { now }), w);
 
 test("receipt matching grades its own confidence", () => {
   const { tenancies } = fresh();
@@ -65,7 +68,7 @@ test("approving a receipt updates ledger, tenancy and books", () => {
 test("a confirmed payer is remembered", () => {
   const w = run();
   const task = find(w, "receipt", "b4");
-  const n = approve(w, task.id, { ...d, tenancyId: "t2" });
+  const n = approve(checked(w), task.id, { ...d, tenancyId: "t2" });
   assert.equal(matchReceipt({ description: "TRANSFER FROM MUM", amount: 540 }, n.tenancies).check, false);
 });
 
@@ -90,7 +93,7 @@ test("items needing a decision cannot be approved blank", () => {
 });
 
 test("month end charges fees, pays owners and closes", () => {
-  let w = run();
+  let w = checked(run());
   for (const t of w.tasks.filter((x) => x.kind === "receipt")) w = approve(w, t.id, { ...d, tenancyId: t.tenancyId ?? "t2" });
   w = { ...w, invoices: [] };
   w = prepareMonthEnd(runOvernight(w, today, now), today, now);
@@ -155,4 +158,27 @@ test("a reconciliation is signed only when statement, cash book and ledgers agre
   assert.equal(signReconciliation(w, p.cashbook, d.who, today, now).recons.length, 1);
   const broken = { ...w, ledger: [] };
   assert.equal(signReconciliation(broken, p.cashbook, d.who, today, now), broken);
+});
+
+test("doubtful items reach the agency only after review, and keep the correction", () => {
+  const w = run();
+  const task = find(w, "receipt", "b4");
+  assert.equal(needsReview(task), true);
+  assert.equal(forAgency(w.tasks).includes(task), false);
+  assert.equal(approve(w, task.id, { ...d, tenancyId: "t2" }), w, "not before review");
+  const n = release(w, task.id, { now, seconds: 120, tenancyId: "t1" });
+  const after = runOvernight(n, today, now).tasks.find((t) => t.id === task.id)!;
+  assert.equal(after.tenancyId, "t1");
+  assert.deepEqual([after.reviewed?.changed, after.status], [true, "waiting"]);
+  assert.equal(reviewStats(n, today.slice(0, 7)).minutes, 2);
+  assert.equal(find(w, "workorder").reviewed, undefined);
+  assert.equal(needsReview(find(w, "workorder")), false, "urgent work is not held back");
+});
+
+test("the run happens by itself and settles", () => {
+  const first = autoRun(fresh(), today, now);
+  assert.ok(first.tasks.length > 0);
+  assert.equal(autoRun(first, today, now), first);
+  const more = { ...first, requests: [...first.requests, { id: "qz", date: today, tenancyId: "t1", text: "Broken lock" }] };
+  assert.equal(autoRun(more, today, now).tasks.length, first.tasks.length + 1);
 });

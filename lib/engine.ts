@@ -240,7 +240,8 @@ function sync(w: Workspace, drafts: Draft[], scope: Kind[], now: string) {
   const tasks = kept.map((t) => {
     const d = t.status === "waiting" ? drafts.find((x) => x.key === t.key) : undefined;
     // Refresh figures but keep any wording a person has already edited.
-    return d ? { ...t, ...d, body: t.body ?? d.body } : t;
+    // What a reviewer has checked or corrected is not overwritten.
+    return d && !t.reviewed ? { ...t, ...d, body: t.body ?? d.body } : t;
   });
   for (const d of drafts) if (!known.has(d.key)) fresh.push({ ...d, id: `k${seq++}`, created: now, status: "waiting" });
   return { w: { ...w, seq, tasks: [...fresh, ...tasks] }, created: fresh.length, cleared: w.tasks.length - kept.length };
@@ -264,9 +265,10 @@ export type Decision = { who: string; today: string; now: string; body?: string;
 /** Why an item cannot be approved yet, or null. */
 export function blocker(w: Workspace, task: Task, d: Pick<Decision, "who" | "body" | "tenancyId" | "tradeId"> & { today?: string }): string | null {
   if (!w.agency.approvers.includes(d.who)) return "Choose a named approver.";
+  if (needsReview(task)) return "A Nightshift reviewer is still checking this.";
   const body = d.body ?? task.body ?? "";
   if (task.kind === "receipt" && !(d.tenancyId ?? task.tenancyId)) return "Choose which property paid.";
-  if (task.kind === "invoice" && !w.invoices.find((i) => i.id === task.refId)?.tenancyId && !d.tenancyId) return "Choose a property for this invoice.";
+  if (task.kind === "invoice" && !w.invoices.find((i) => i.id === task.refId)?.tenancyId && !(d.tenancyId ?? task.tenancyId)) return "Choose a property for this invoice.";
   if ((task.kind === "payment" || task.kind === "disbursement" || task.kind === "fee") && held(w, task.tenancyId!) + 0.004 < (task.amount ?? 0)) return "Not enough is held for this property.";
   if (/\[your (decision|answer)\]/.test(body)) return "Fill in the parts marked for you.";
   if (task.kind === "workorder") {
@@ -422,4 +424,43 @@ export function resolveComplaint(w: Workspace, id: string, resolution: string, w
     tasks: w.tasks.filter((t) => !(t.status === "waiting" && t.key === `complaint:${id}`)),
   };
   return log(n, now, who, "Resolved complaint", `${c.from}: ${resolution.trim()}`);
+}
+
+/** Doubtful preparation is ours to check first. Urgent work and the agency's own judgement calls go straight through. */
+const REVIEWABLE: Kind[] = ["receipt", "invoice", "reply", "inspection"];
+export const needsReview = (t: Task) => t.status === "waiting" && t.check && !t.reviewed && REVIEWABLE.includes(t.kind);
+export const forAgency = (tasks: Task[]) => tasks.filter((t) => t.status === "waiting" && !needsReview(t));
+
+export const REVIEWER = "Nightshift reviewer";
+/** A reviewer passes an item to the agency, with any correction. This never approves it. */
+export function release(w: Workspace, taskId: string, d: { now: string; seconds?: number; body?: string; tenancyId?: string; note?: string }): Workspace {
+  const task = w.tasks.find((t) => t.id === taskId);
+  if (!task || !needsReview(task)) return w;
+  const body = d.body ?? task.body;
+  const tenancyId = d.tenancyId ?? task.tenancyId;
+  const changed = body !== task.body || tenancyId !== task.tenancyId;
+  const next = { ...task, body, tenancyId, reviewed: { at: d.now, seconds: d.seconds ?? 0, changed, note: d.note?.trim() || undefined } };
+  return log({ ...w, tasks: w.tasks.map((t) => (t.id === taskId ? next : t)) }, d.now, REVIEWER, changed ? "Corrected and released" : "Checked and released", task.title);
+}
+
+/** The run happens by itself. Returns the same workspace when there is nothing new, so it is safe to call on every change. */
+export function autoRun(w: Workspace, today: string, now: string): Workspace {
+  if (!w.tenancies.length) return w;
+  const next = runOvernight(w, today, now);
+  const ranToday = w.runs.some((r) => r.date === today);
+  return ranToday && JSON.stringify(next.tasks) === JSON.stringify(w.tasks) ? w : next;
+}
+
+/** The business model's assumptions, used to turn review time into a margin. */
+export const COSTS = { reviewerHour: 55, softwarePerProperty: 0.9 };
+export function reviewStats(w: Workspace, month: string) {
+  const reviewed = w.tasks.filter((t) => t.reviewed?.at.startsWith(month));
+  const minutes = reviewed.reduce((s, t) => s + t.reviewed!.seconds, 0) / 60;
+  const properties = w.tenancies.length;
+  const per = properties ? minutes / properties : 0;
+  const price = PRICE[w.agency.plan];
+  const margin = (price - (per / 60) * COSTS.reviewerHour - COSTS.softwarePerProperty) / price;
+  const prepared = w.tasks.length;
+  const doubtful = w.tasks.filter((t) => t.reviewed || needsReview(t)).length;
+  return { reviewed: reviewed.length, corrected: reviewed.filter((t) => t.reviewed!.changed).length, minutes, per, margin, straight: prepared ? (prepared - doubtful) / prepared : 0 };
 }

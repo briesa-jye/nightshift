@@ -5,7 +5,6 @@ import { stamp, useWorkspace } from "@/lib/store";
 import { money, nice, reconcile } from "@/lib/engine";
 import { parseAmount } from "@/lib/csv";
 import Queue from "./Queue";
-import { RunButton } from "./Today";
 
 export default function Money() {
   const { ws: w, update } = useWorkspace();
@@ -28,7 +27,6 @@ export default function Money() {
       <Head title="Money" sub="Receipts, supplier invoices and the reconciliation. You move the money from your own bank.">
         <button className="btn btn-ghost-dark" onClick={() => { setError(""); setAdd("bank"); }}>Add deposit</button>
         <button className="btn btn-ghost-dark" onClick={() => { setError(""); setAdd("invoice"); }}>Add invoice</button>
-        <RunButton />
       </Head>
       <div className="p-grid g4">
         <Stat label="Bank balance" value={money(r.bank)} note="Opening balance plus every line" />

@@ -267,7 +267,7 @@ export function Start() {
 }
 
 const faqs = [
-  ["Is this software?", "It is a service that uses software. You pay for the work to be prepared and checked. Your team does not need to learn a new system to run it."],
+  ["Is this software?", "It is a service that uses software. You pay for the work to be prepared and checked. Your team decides on what is ready; it does not have to run the process."],
   ["Does it replace our property managers?", "No. It takes the repeatable back office. Owners, tenants, disputes, hardship and pricing advice stay with your people."],
   ["Can you move trust money?", "No. We prepare the work. Payments and disbursements are authorised and released by your agency."],
   ["Who is responsible for compliance?", "Your agency and licensee keep their legal obligations, including trust accounting and tenancy duties. We prepare records to help you meet them."],
