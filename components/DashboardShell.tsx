@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Logo } from "./ui";
 import { ToastProvider } from "./toast";
-import { signOut, useUser } from "@/lib/auth";
+import { OPEN_PREVIEW, signOut, useUser } from "@/lib/auth";
+import { enterPreview } from "@/lib/preview";
 import { useWorkspace } from "@/lib/store";
 import { monthlyFee, money } from "@/lib/engine";
 
@@ -28,7 +29,9 @@ export default function DashboardShell({ children }: { children: React.ReactNode
 
   const loaded = ready && wsReady;
   useEffect(() => {
-    if (loaded && (!user || !ws)) router.replace(user ? "/signup" : "/signin");
+    if (!loaded || (user && ws)) return;
+    if (OPEN_PREVIEW) enterPreview(user);
+    else router.replace(user ? "/signup" : "/signin");
   }, [loaded, user, ws, router]);
   useEffect(() => setOpen(false), [path]);
 

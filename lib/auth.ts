@@ -8,13 +8,15 @@ type Saved = User & { salt?: string; hash?: string };
 const KEY = "nightshift:user";
 const SESSION = "nightshift:session";
 
+/** While building: no login needed, the dashboard opens for anyone. Set to false to require sign-in again. */
+export const OPEN_PREVIEW = true;
 const parse = (key: string): Saved | null => {
   try {
     const v = JSON.parse(localStorage.getItem(key) ?? "null") as Saved | null;
     return v && typeof v === "object" && v.email ? v : null;
   } catch { return null; }
 };
-function startSession({ name, email }: User) {
+export function startSession({ name, email }: User) {
   localStorage.setItem(SESSION, JSON.stringify({ name, email }));
   window.dispatchEvent(new Event("nightshift:auth"));
 }

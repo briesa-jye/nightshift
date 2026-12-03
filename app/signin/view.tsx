@@ -1,15 +1,16 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AuthShell from "@/components/AuthShell";
-import { signIn } from "@/lib/auth";
+import { OPEN_PREVIEW, signIn } from "@/lib/auth";
 import { hasWorkspace, stamp, writeWorkspace, addApprover } from "@/lib/store";
 import { sampleWorkspace } from "@/lib/seed";
 
 export default function View() {
   const router = useRouter();
   const [error, setError] = useState("");
+  useEffect(() => { if (OPEN_PREVIEW) router.replace("/dashboard"); }, [router]);
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
